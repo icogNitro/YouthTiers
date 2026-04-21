@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaFriends Tiers</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <header class="hero">
+    <p class="eyebrow">Competitive PvP Ladder</p>
+    <h1>LAFRIENDS TIERS</h1>
+    <p class="subtitle">Track and compare player tiers across every major Minecraft dueling gamemode.</p>
+  </header>
+
+  <main class="layout">
+    <section class="tabs-bar">
+      <span id="tabBubble" class="tab-bubble" aria-hidden="true"></span>
+      <button class="tab-btn search-tab-btn" type="button" data-tab-target="searchTab" aria-label="Search"><img src="search-icon.svg" alt="Search" /></button>
+      <button class="tab-btn active" type="button" data-tab-target="leaderboardTab">Leaderboard</button>
+      <button class="tab-btn" type="button" data-tab-target="gamemodesTab">Gamemodes</button>
+      <button class="tab-btn admin-tab-btn" type="button" data-tab-target="adminTab" aria-label="Admin">
+        <img src="admin-user-icon.svg" alt="Admin" />
+      </button>
+    </section>
+
+    <section id="searchTab" class="tab-content hidden">
+      <section class="panel search-panel">
+        <div class="panel-head">
+          <h2>Player Search</h2>
+        </div>
+        <label for="searchInput" class="sr-only">Search player</label>
+        <input id="searchInput" type="text" placeholder="Search a player name..." autocomplete="off" />
+        <p class="hint">Type a name to instantly filter players and see their ranks.</p>
+      </section>
+
+      <section class="panel search-results-panel">
+        <div class="panel-head">
+          <h2>Matching Players</h2>
+        </div>
+        <div id="searchResults" class="search-results-list"></div>
+      </section>
+    </section>
+
+    <section id="leaderboardTab" class="tab-content">
+      <section class="panel modes-panel">
+        <div class="panel-head">
+          <h2>Gamemodes</h2>
+        </div>
+        <div id="modeChips" class="mode-chips"></div>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="panel-head">
+          <h2>Tier Leaderboard</h2>
+          <span id="resultCount" class="count-pill"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank #</th>
+                <th>Player</th>
+                <th>UHC</th>
+                <th>Sword</th>
+                <th>Axe</th>
+                <th>Neth-Pot</th>
+                <th>Dia-Pot</th>
+                <th>SMP</th>
+                <th>Crystal</th>
+                <th>Spear Mace</th>
+              </tr>
+            </thead>
+            <tbody id="playersTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="gamemodesTab" class="tab-content hidden">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Gamemode Meanings</h2>
+        </div>
+        <p class="hint">Click a gamemode to view its meaning and playstyle.</p>
+        <div id="gamemodeCards" class="gamemode-cards"></div>
+      </section>
+    </section>
+
+    <section id="adminTab" class="tab-content hidden">
+      <section class="panel admin-panel">
+        <div class="panel-head">
+          <h2>Admin Controls</h2>
+        </div>
+
+        <div id="loginBlock" class="admin-block">
+          <p>Admin can add players and update all tier values.</p>
+          <label for="adminPassword">Admin Password</label>
+          <div class="row">
+            <input id="adminPassword" type="password" placeholder="Enter admin password" />
+            <button id="loginBtn" class="btn">Unlock</button>
+          </div>
+        </div>
+
+        <div id="adminControls" class="admin-block hidden">
+          <div class="row between">
+            <p class="ok">Admin mode enabled</p>
+            <button id="logoutBtn" class="btn btn-ghost">Lock</button>
+          </div>
+
+          <section class="stack">
+            <h3>Sync Settings</h3>
+            <label for="syncApiUrl">Shared API URL</label>
+            <input id="syncApiUrl" type="text" placeholder="http://localhost:3000" />
+            <div class="row">
+              <button id="saveSyncUrlBtn" class="btn" type="button">Save URL</button>
+              <button id="pullRemoteBtn" class="btn btn-ghost" type="button">Pull Latest</button>
+            </div>
+            <p id="syncStatus" class="sync-status">Sync status: local only</p>
+          </section>
+
+          <form id="addPlayerForm" class="stack">
+            <h3>Add Player</h3>
+            <input name="name" type="text" placeholder="Player name" required />
+            <button class="btn" type="submit">Add Player</button>
+          </form>
+
+          <form id="editPlayerForm" class="stack">
+            <h3>Update Player Tiers</h3>
+            <select name="player" id="playerSelect" required></select>
+
+            <div class="tier-grid" id="tierInputs"></div>
+
+            <div class="row">
+              <button class="btn" type="submit">Save Tier Changes</button>
+              <button id="removePlayerBtn" class="btn btn-danger" type="button">Remove Selected Player</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <section id="profileModal" class="profile-modal hidden" aria-hidden="true">
+    <div class="profile-card panel">
+      <div class="panel-head">
+        <h2 id="profileName">Player Profile</h2>
+        <button id="closeProfileBtn" class="btn btn-ghost" type="button">Close</button>
+      </div>
+      <p id="profileRank" class="profile-rank"></p>
+      <p id="profileBestMode" class="profile-best-mode"></p>
+      <div id="profileCurrentTiers" class="profile-tier-grid"></div>
+      <div id="profilePeakTiers" class="profile-tier-grid"></div>
+    </div>
+  </section>
+
+  <section id="gamemodeModal" class="profile-modal hidden" aria-hidden="true">
+    <div class="profile-card panel">
+      <div class="panel-head">
+        <h2 id="gamemodeTitle">Gamemode</h2>
+        <button id="closeGamemodeBtn" class="btn btn-ghost" type="button">Close</button>
+      </div>
+      <p id="gamemodeMeaning" class="profile-best-mode"></p>
+      <div id="gamemodeDetails" class="profile-tier-grid"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>LaFriends custom ladder system inspired by competitive MC tier lists.</p>
+  </footer>
+
+  <script src="db.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_uHJkjV8arLK6df4aOoH8cY6wK42KKAg",
+      authDomain: "lafriends-tiers-74824.firebaseapp.com",
+      projectId: "lafriends-tiers-74824",
+      storageBucket: "lafriends-tiers-74824.firebasestorage.app",
+      messagingSenderId: "658704288476",
+      appId: "1:658704288476:web:8e245eb1c27b253e154219",
+      measurementId: "G-RT8MJCMXB9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    isSupported().then((supported) => {
+      if (supported) {
+        getAnalytics(app);
+      }
+    });
+
+    window.firebaseApp = app;
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
+
+
